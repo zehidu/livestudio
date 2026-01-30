@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live Studio Control Room</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Live Studio</p>
+          <h1>Control Room</h1>
+        </div>
+        <div class="program-status">
+          <div class="dot"></div>
+          <div>
+            <p class="label">Program Output</p>
+            <p class="value" id="programStatus">No scene on air</p>
+          </div>
+          <button class="btn ghost" id="goLive">Go Live</button>
+          <button class="btn ghost" id="clearLive">Clear</button>
+          <button class="btn ghost" id="programMode">Program Mode</button>
+          <button class="btn ghost" id="openProgram">Open Program Window</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <aside class="panel scenes">
+          <div class="panel-header">
+            <h2>Scenes</h2>
+            <button class="btn" id="addScene">New Scene</button>
+          </div>
+          <div class="scene-actions">
+            <button class="btn ghost" id="renameScene">Rename</button>
+            <button class="btn ghost" id="deleteScene">Delete</button>
+          </div>
+          <div class="scene-actions">
+            <button class="btn ghost" id="exportScenes">Export</button>
+            <button class="btn ghost" id="importScenes">Import</button>
+          </div>
+          <div class="scene-settings">
+            <p class="muted">OBS Scene Name (for selected scene)</p>
+            <input class="scene-input" id="obsSceneName" placeholder="Defaults to scene name" />
+            <button class="btn ghost" id="useSceneName">Use Scene Name</button>
+          </div>
+          <div class="scene-list" id="sceneList"></div>
+        </aside>
+
+        <main class="panel stage">
+          <div class="panel-header">
+            <div>
+              <h2>Stage Layout</h2>
+              <p class="muted">Click a panel to edit. Use Go Live to put a scene on air.</p>
+            </div>
+            <div class="stage-actions">
+              <button class="btn ghost" id="duplicateScene">Duplicate Scene</button>
+              <button class="btn" id="addPanel">Add Panel</button>
+            </div>
+          </div>
+          <div class="program-preview">
+            <div>
+              <p class="label">Preview</p>
+              <p class="value" id="previewLabel">No scene selected</p>
+            </div>
+            <button class="btn ghost" id="transitionLive">Take Live</button>
+          </div>
+          <div class="panel-library">
+            <button class="pill" data-panel="banner">Banner</button>
+            <button class="pill" data-panel="lower-third">Lower Third</button>
+            <button class="pill" data-panel="ticker">Ticker</button>
+            <button class="pill" data-panel="iframe">Embed</button>
+            <button class="pill" data-panel="screen">Screen</button>
+            <button class="pill" data-panel="video">Video</button>
+            <button class="pill" data-panel="image">Image</button>
+            <button class="pill" data-panel="note">Note</button>
+            <button class="pill" data-panel="clock">Clock</button>
+          </div>
+          <div class="preview-grid">
+            <div class="preview-box">
+              <p class="muted">Preview</p>
+              <div class="mini-canvas" id="previewCanvas"></div>
+            </div>
+            <div class="preview-box live">
+              <p class="muted">Program</p>
+              <div class="mini-canvas" id="programCanvas"></div>
+            </div>
+          </div>
+          <div class="stage-canvas" id="stageCanvas"></div>
+        </main>
+
+        <aside class="panel inspector">
+          <div class="panel-header">
+            <h2>Inspector</h2>
+            <button class="btn ghost" id="deletePanel">Remove Panel</button>
+          </div>
+          <div class="inspector-body" id="inspectorBody">
+            <p class="muted">Select a panel to edit its content.</p>
+          </div>
+          <div class="media-library">
+            <div class="panel-header">
+              <h2>Media Library</h2>
+            </div>
+            <div class="media-actions">
+              <input class="media-input" id="mediaUrl" placeholder="Paste image/video URL" />
+              <button class="btn ghost" id="addMediaUrl">Add URL</button>
+              <label class="btn ghost" for="mediaUpload">Upload Files</label>
+              <input id="mediaUpload" type="file" multiple accept="image/*,video/*" hidden />
+            </div>
+            <div class="media-list" id="mediaList"></div>
+          </div>
+          <div class="obs-control">
+            <div class="panel-header">
+              <h2>OBS Control</h2>
+              <span class="obs-status" id="obsStatus">Disconnected</span>
+            </div>
+            <div class="obs-fields">
+              <input class="media-input" id="obsHost" placeholder="Host (default localhost)" />
+              <input class="media-input" id="obsPort" placeholder="Port (default 4455)" />
+              <input class="media-input" id="obsPassword" placeholder="Password" type="password" />
+            </div>
+            <div class="scene-actions">
+              <button class="btn ghost" id="obsConnect">Connect</button>
+              <button class="btn ghost" id="obsDisconnect">Disconnect</button>
+              <button class="btn ghost" id="obsSync">Sync Scenes</button>
+            </div>
+            <p class="muted" id="obsHint"></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <template id="panelTemplate">
+      <div class="stage-panel" draggable="false">
+        <div class="panel-title"></div>
+        <div class="resize-handle" title="Resize"></div>
+      </div>
+    </template>
+
+    <div class="program-overlay hidden" id="programOverlay">
+      <div class="program-overlay-header" id="programOverlayHeader">
+        <div>
+          <p class="label">Program Mode</p>
+          <p class="value" id="programOverlayStatus">No scene on air</p>
+        </div>
+        <div class="overlay-actions">
+          <button class="btn ghost" id="toggleProgramSize">Mini</button>
+          <button class="btn ghost" id="exitProgramMode">Exit</button>
+        </div>
+      </div>
+      <div class="program-overlay-stage" id="programOverlayStage"></div>
+      <div class="program-overlay-empty" id="programOverlayEmpty">
+        <h1>No scene on air</h1>
+        <p>Switch a scene live to start the program view.</p>
+      </div>
+      <div class="overlay-resize-handle" data-dir="se"></div>
+      <div class="overlay-resize-handle" data-dir="e"></div>
+      <div class="overlay-resize-handle" data-dir="s"></div>
+      <div class="overlay-resize-handle" data-dir="w"></div>
+      <div class="overlay-resize-handle" data-dir="n"></div>
+      <div class="overlay-resize-handle" data-dir="ne"></div>
+      <div class="overlay-resize-handle" data-dir="nw"></div>
+      <div class="overlay-resize-handle" data-dir="sw"></div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
